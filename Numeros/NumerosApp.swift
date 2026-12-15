@@ -9,9 +9,14 @@ import SwiftUI
 
 @main
 struct NumerosApp: App {
+    @State private var settings = Settings()
+    @State private var listener = SpeechService.shared
+
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
+        .environment(settings)
+        .environment(listener)
     }
 }
