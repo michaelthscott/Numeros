@@ -8,50 +8,31 @@
 import SwiftUI
 
 struct NumbersView: View {
-    private let numberService = NumberService.shared
     @Environment(Settings.self) private var settings
-    @Environment(SpeechService.self) private var speechService
+    @Environment(ListenerService.self) private var listener
     @State private var numberType: NumberType = .cardinal
-    @State private var number = NumberService.shared.randomNumber(of: .cardinal)
+    @State private var number = Numbers.randomNumber(of: .cardinal)
     @State private var grammaticalGender: GrammaticalGender = .masculine
     @State private var grammaticalNumber: GrammaticalNumber = .singular
-    @State private var showText = false
 
     /// Derived from the current number and grammar selections, so it can never be stale.
     private var words: String {
         number.wordString(gender: grammaticalGender, number: grammaticalNumber)
     }
 
-    func updateNumber() {
-        number = numberService.randomNumber(of: numberType, in: settings.numbersRange)
+    private func updateNumber() {
+        number = Numbers.randomNumber(of: numberType, in: settings.numbersRange)
     }
 
     var body: some View {
         VStack {
             Spacer()
-            Button(action: {
+            PracticeCard(prompt: number.numberString(gender: grammaticalGender, number: grammaticalNumber),
+                         answer: words) {
                 updateNumber()
-                showText = false
-                if !settings.hideWords {
-                    speechService.speak(words)
-                }
-            }) {
-                Text(number.numberString(gender: grammaticalGender, number: grammaticalNumber))
-                    .font(Font(settings.numbersFont))
+                return words
             }
-            Spacer()
-            Button(action: {
-                showText = true
-                speechService.speak(words)
-            }, label: {
-                if showText || !settings.hideWords {
-                    Text(words)
-                        .font(Font(settings.wordsFont))
-                } else {
-                    Text(String(localized: "show_words"))
-                }
-            })
-            Text("\(speechService.formattedString)")
+            Text(listener.formattedString)
                 .frame(width: 300, height: 50, alignment: .leading)
                 .border(.black, width: 3)
                 .padding()
@@ -61,13 +42,11 @@ struct NumbersView: View {
             if numberType == .ordinal {
                 ValuePicker(label: String(localized: "number"),
                             values: GrammaticalNumber.allCases,
-                            selection: $grammaticalNumber,
-                            action: {})
+                            selection: $grammaticalNumber)
             }
             ValuePicker(label: String(localized: "gender"),
                         values: GrammaticalGender.allCases,
-                        selection: $grammaticalGender,
-                        action: {})
+                        selection: $grammaticalGender)
             ValuePicker(label: String(localized: "number_type"),
                         values: NumberType.allCases,
                         selection: $numberType,
@@ -80,5 +59,6 @@ struct NumbersView: View {
 #Preview {
     NumbersView()
         .environment(Settings())
-        .environment(SpeechService.shared)
+        .environment(SpeakerService.shared)
+        .environment(ListenerService.shared)
 }

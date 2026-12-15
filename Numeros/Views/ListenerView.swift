@@ -8,27 +8,27 @@
 import SwiftUI
 
 struct ListenerView: View {
-    @Environment(SpeechService.self) private var speechService
+    @Environment(ListenerService.self) private var listener
 
     var body: some View {
         Button(action: {
-            if speechService.isListening {
-                speechService.stopListening()
+            if listener.isListening {
+                listener.stopListening()
             } else {
-                speechService.startListening()
+                listener.startListening()
             }
         }, label: {
             VStack {
-                Image(systemName: speechService.isListening ? "stop" : "ear")
+                Image(systemName: listener.isListening ? "stop" : "ear")
                     .resizable()
                     .scaledToFit()
             }
         })
-            .disabled(!speechService.canListen)
+            .disabled(!listener.canListen)
     }
 }
 
 #Preview {
     ListenerView()
-        .environment(SpeechService.shared)
+        .environment(ListenerService.shared)
 }

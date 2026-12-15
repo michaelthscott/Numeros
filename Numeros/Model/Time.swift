@@ -15,6 +15,10 @@ struct Time {
         self.hours = hours.clamped(to: .hours)
         self.minutes = minutes.clamped(to: .minutes)
     }
+
+    static func random() -> Time {
+        Time(hours: .random(in: Clamp.hours.range), minutes: .random(in: Clamp.minutes.range))
+    }
     
     var value: String {
         let calendar = Calendar.current
@@ -41,8 +45,8 @@ struct Time {
     /// [How To Tell The Time In Portuguese](https://www.babbel.com/en/magazine/time-in-portuguese)
     
     var valueInWords: String {
-        let hoursCardinal: CardinalNumber = Numbers().cardinal(hours)
-        let minutesCardinal: CardinalNumber = Numbers().cardinal(minutes)
+        let hoursCardinal: CardinalNumber = Numbers.cardinal(hours)
+        let minutesCardinal: CardinalNumber = Numbers.cardinal(minutes)
         let hoursString: String = hoursCardinal.wordString(gender: .feminine, number: .singular)
         let minutesString: String = minutesCardinal.wordString(gender: .masculine, number: .singular)
         switch (hours, minutes) {

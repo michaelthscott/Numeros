@@ -7,8 +7,11 @@
 
 import Foundation
 
-struct Numbers {
-    let baseCardinals: [Int: BaseCardinalNumber] = [
+// https://www.fluentin3months.com/numbers-in-portuguese/
+
+/// Builds Portuguese cardinal and ordinal numbers from a table of base words.
+enum Numbers {
+    static let baseCardinals: [Int: BaseCardinalNumber] = [
         0: BaseCardinalNumber(value: 0, words: ["zero"]),
         1: BaseCardinalNumber(value: 1, words: ["um", "uma"]),
         2: BaseCardinalNumber(value: 2, words: ["dois", "duas"]),
@@ -48,8 +51,8 @@ struct Numbers {
         900: BaseCardinalNumber(value: 900, words: ["novecentos", "novecentas"]),
         1000: BaseCardinalNumber(value: 1000, words: ["mil"])
     ]
-    
-    let baseOrdinals: [Int: BaseOrdinalNumber] = [
+
+    static let baseOrdinals: [Int: BaseOrdinalNumber] = [
         1: BaseOrdinalNumber(value: 1, stem: "primeir"),
         2: BaseOrdinalNumber(value: 2, stem: "segund"),
         3: BaseOrdinalNumber(value: 3, stem: "terceir"),
@@ -79,68 +82,53 @@ struct Numbers {
         900: BaseOrdinalNumber(value: 900, stem: "nongentésim"),
         1000: BaseOrdinalNumber(value: 1000, stem: "milésim")
     ]
-    
-    // 1,000,000 - um milhão
-    // 2,000,000 - dois milhões
-    // 1,234 – mil duzentos e quatro
-    // 2,058 – dois mil cincuenta e oito
+
+    // Notes for extending beyond 1000:
+    // 1,000,000 – um milhão
+    // 2,000,000 – dois milhões
+    // 1,234 – mil duzentos e trinta e quatro
+    // 2,058 – dois mil e cinquenta e oito
     // 1,200 – mil e duzentos
     // 2,400 – dois mil e quatrocentos
     // 2,004 – dois mil e quatro
     // 5,009 – cinco mil e nove
-    
-    func cardinal(_ baseIndex: Int) -> CardinalNumber {
-        switch baseIndex {
-        case 100:
+
+    /// A cardinal number, clamped to `Clamp.cardinals`.
+    /// 100 on its own is "cem"; in compounds it is "cento" (e.g. "cento e um").
+    static func cardinal(_ value: Int) -> CardinalNumber {
+        if value == 100 {
             return CardinalNumber(baseNumbers: [BaseCardinalNumber(value: 100, words: ["cem"])])
-        default:
-            return _cardinal(baseIndex)
         }
+        return compoundCardinal(value)
     }
-    
-    func _cardinal(_ baseIndex: Int) -> CardinalNumber {
-        let baseIndex = baseIndex.clamped(to: .cardinals)
-        switch baseIndex {
-        case 0...20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000:
-            guard let base = baseCardinals[baseIndex] else { fatalError("Failed to find base cardinal at \(baseIndex)") }
+
+    /// Splits a cardinal into tens and units, or hundreds and remainder, joined by "e".
+    private static func compoundCardinal(_ value: Int) -> CardinalNumber {
+        let value = value.clamped(to: .cardinals)
+        if let base = baseCardinals[value] {
             return CardinalNumber(baseNumbers: [base])
-        case 21...29, 31...39, 41...49, 51...59, 61...69, 71...79, 81...89, 91...99:
-            return CardinalNumber(baseNumbers: [
-                _cardinal(baseIndex - baseIndex % 10),
-                _cardinal(baseIndex % 10)
-            ])
-        case 101...199, 201...299, 301...399, 401...499, 501...599, 601...699, 701...799, 801...899, 901...999:
-            return CardinalNumber(baseNumbers: [
-                _cardinal(baseIndex - baseIndex % 100),
-                _cardinal(baseIndex % 100)
-            ])
-        default:
-            fatalError("Cardinal number \(baseIndex) outside range \(Clamp.cardinals.range)")
         }
+        let unit = value < 100 ? 10 : 100
+        return CardinalNumber(baseNumbers: [
+            compoundCardinal(value - value % unit),
+            compoundCardinal(value % unit)
+        ])
     }
-    
-    func ordinal(_ baseIndex: Int) -> OrdinalNumber {
-        let baseIndex = baseIndex.clamped(to: .ordinals)
-        switch baseIndex {
-        case 1...10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000:
-            guard let base = baseOrdinals[baseIndex] else { fatalError("Failed to find base ordinal at \(baseIndex)") }
+
+    /// An ordinal number, clamped to `Clamp.ordinals`, e.g. 23 → "vigésimo terceiro".
+    static func ordinal(_ value: Int) -> OrdinalNumber {
+        let value = value.clamped(to: .ordinals)
+        if let base = baseOrdinals[value] {
             return OrdinalNumber(baseNumbers: [base])
-        case 11...19, 21...29, 31...39, 41...49, 51...59, 61...69, 71...79, 81...89, 91...99:
-            return OrdinalNumber(baseNumbers: [
-                ordinal(baseIndex - baseIndex % 10),
-                ordinal(baseIndex % 10)
-            ])
-        case 101...199, 201...299, 301...399, 401...499, 501...599, 601...699, 701...799, 801...899, 901...999:
-            return OrdinalNumber(baseNumbers: [
-                ordinal(baseIndex - baseIndex % 100),
-                ordinal(baseIndex % 100)
-            ])
-        default:
-            fatalError("Ordinal number \(baseIndex) outside range \(Clamp.ordinals.range)")
         }
+        let unit = value < 100 ? 10 : 100
+        return OrdinalNumber(baseNumbers: [
+            ordinal(value - value % unit),
+            ordinal(value % unit)
+        ])
     }
-    
-    func randomNumber(of type: NumberType) -> any WordableNumber {
+
+    static func randomNumber(of type: NumberType) -> any WordableNumber {
         switch type {
         case .ordinal:
             return ordinal(Int.random(in: Clamp.ordinals.range))
@@ -148,8 +136,8 @@ struct Numbers {
             return cardinal(Int.random(in: Clamp.cardinals.range))
         }
     }
-    
-    func randomNumber(of type: NumberType, in range: ClosedRange<Int>) -> any WordableNumber {
+
+    static func randomNumber(of type: NumberType, in range: ClosedRange<Int>) -> any WordableNumber {
         switch type {
         case .ordinal:
             return ordinal(Int.random(in: range.clamped(to: .ordinals)))

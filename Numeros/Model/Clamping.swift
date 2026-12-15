@@ -7,11 +7,8 @@
 
 import Foundation
 
-protocol Clamping {
-    var range: ClosedRange<Int> { get }
-}
-
-enum Clamp: Clamping {
+/// The supported range for each kind of value the app generates.
+enum Clamp {
     case cardinals
     case ordinals
     case euros
@@ -39,12 +36,12 @@ enum Clamp: Clamping {
 
 extension Int {
     func clamped(to clamp: Clamp) -> Int {
-        return Swift.min(Swift.max(self, clamp.range.lowerBound), clamp.range.upperBound)
+        Swift.min(Swift.max(self, clamp.range.lowerBound), clamp.range.upperBound)
     }
 }
 
 extension ClosedRange where Bound == Int {
     func clamped(to clamp: Clamp) -> ClosedRange<Int> {
-        return self.lowerBound.clamped(to: clamp)...self.upperBound.clamped(to: clamp)
+        lowerBound.clamped(to: clamp)...upperBound.clamped(to: clamp)
     }
 }

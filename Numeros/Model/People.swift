@@ -1,5 +1,5 @@
 //
-//  PeopleService.swift
+//  People.swift
 //  Numeros
 //
 //  Created by Michael Scott on 04/11/2025.
@@ -11,10 +11,9 @@ enum PersonType {
     case monarch, pope
 }
 
-final class PeopleService {
-    static let shared = PeopleService()
-
-    let monarchs: [Monarch] = [
+/// Portuguese monarchs and popes, whose regnal numbers are read as ordinals.
+enum People {
+    static let monarchs: [Monarch] = [
         Monarch(name: "Afonso", ordinal: .I, gender: .masculine),
         Monarch(name: "Sancho", ordinal: .I, gender: .masculine),
         Monarch(name: "Afonso", ordinal: .II, gender: .masculine),
@@ -53,7 +52,7 @@ final class PeopleService {
         Monarch(name: "Manuel", ordinal: .II, gender: .masculine),
     ]
 
-    let popes: [Pope] = [
+    static let popes: [Pope] = [
         Pope(name: "Clemente", ordinal: .I),
         Pope(name: "Alexandre", ordinal: .I),
         Pope(name: "Sisto", ordinal: .I),
@@ -280,14 +279,13 @@ final class PeopleService {
         Pope(name: "Leão", ordinal: .XIV),
     ]
     
-    func randomPerson(_ type: PersonType) -> NumericallyNamed {
+    static func random(_ type: PersonType) -> any NumericallyNamed {
         switch type {
-            // We can force unrap these because we know the arrays are not empty.
+        // Force unwrapping is safe because both arrays are non-empty literals.
         case .monarch:
             return monarchs.randomElement()!
         case .pope:
             return popes.randomElement()!
         }
     }
-
 }

@@ -38,5 +38,6 @@ struct ContentView: View {
 #Preview {
     ContentView()
         .environment(Settings())
-        .environment(SpeechService.shared)
+        .environment(SpeakerService.shared)
+        .environment(ListenerService.shared)
 }

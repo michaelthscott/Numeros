@@ -31,7 +31,7 @@ extension NumericallyNamed {
     }
     
     var ordinalWord: String {
-        let ordinalNumber: OrdinalNumber = Numbers().ordinal(ordinal.number)
+        let ordinalNumber: OrdinalNumber = Numbers.ordinal(ordinal.number)
         return ordinalNumber.wordString(gender: gender, number: .singular).capitalized
     }
 }

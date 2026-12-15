@@ -15,6 +15,10 @@ struct EuroAmount {
         self.euros = euros.clamped(to: .euros)
         self.cents = cents.clamped(to: .cents)
     }
+
+    static func random() -> EuroAmount {
+        EuroAmount(euros: .random(in: Clamp.euros.range), cents: .random(in: Clamp.cents.range))
+    }
     
     var value: String {
         let amount = NSNumber(value: Double(euros) + (Double(cents) / 100.00))
@@ -36,8 +40,8 @@ struct EuroAmount {
     }
     
     var valueInWords: String {
-        let eurosCardinal: CardinalNumber = Numbers().cardinal(euros)
-        let centsCardinal: CardinalNumber = Numbers().cardinal(cents)
+        let eurosCardinal: CardinalNumber = Numbers.cardinal(euros)
+        let centsCardinal: CardinalNumber = Numbers.cardinal(cents)
         let eurosString: String = eurosCardinal.wordString(gender: .masculine, number: .singular)
         let centsString: String = centsCardinal.wordString(gender: .masculine, number: .singular)
         switch (euros, cents) {

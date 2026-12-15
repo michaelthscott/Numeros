@@ -17,11 +17,7 @@ struct BaseOrdinalNumber: WordableNumber {
     }
 
     func numberString(gender: GrammaticalGender, number: GrammaticalNumber) -> String {
-        var indicator = gender == .masculine ? "º" : "ª"
-        if number == .plural {
-            indicator += "s"
-        }
-        return String(value) + indicator
+        String(value) + OrdinalNumber.indicator(gender: gender, number: number)
     }
 
     func wordString(gender: GrammaticalGender, number: GrammaticalNumber) -> String {

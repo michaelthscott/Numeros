@@ -9,57 +9,19 @@ import Foundation
 
 /// [Roman Numerals](https://en.wikipedia.org/wiki/Roman_numerals)
 
-enum RomanNumeral: String {
+enum RomanNumeral: String, CaseIterable {
     case I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII, XVIII, XIX, XX, XXI, XXII, XXIII
-    
+
+    private static let symbolValues: [Character: Int] = ["I": 1, "V": 5, "X": 10]
+
+    /// The numeral's value. A symbol written before a larger one is subtracted (IV = 4, IX = 9).
     var number: Int {
-        switch self {
-        case .I:
-            return 1
-        case .II:
-            return 2
-        case .III:
-            return 3
-        case .IV:
-            return 4
-        case .V:
-            return 5
-        case .VI:
-            return 6
-        case .VII:
-            return 7
-        case .VIII:
-            return 8
-        case .IX:
-            return 9
-        case .X:
-            return 10
-        case .XI:
-            return 11
-        case .XII:
-            return 12
-        case .XIII:
-            return 13
-        case .XIV:
-            return 14
-        case .XV:
-            return 15
-        case .XVI:
-            return 16
-        case .XVII:
-            return 17
-        case .XVIII:
-            return 18
-        case .XIX:
-            return 19
-        case .XX:
-            return 20
-        case .XXI:
-            return 21
-        case .XXII:
-            return 22
-        case .XXIII:
-            return 23
+        let values = rawValue.compactMap { Self.symbolValues[$0] }
+        var total = 0
+        for (index, value) in values.enumerated() {
+            let next = index + 1 < values.count ? values[index + 1] : 0
+            total += value < next ? -value : value
         }
+        return total
     }
 }

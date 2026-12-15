@@ -12,10 +12,12 @@ struct OrdinalNumber: CompositeWordableNumber {
     var baseNumbers: [any WordableNumber]
     
     func numberString(gender: GrammaticalGender, number: GrammaticalNumber) -> String {
-        var indicator = gender == .masculine ? "º" : "ª"
-        if number == .plural {
-            indicator += "s"
-        }
-        return String(value) + indicator
+        String(value) + Self.indicator(gender: gender, number: number)
+    }
+
+    /// The ordinal indicator written after the digits: º, ª, ºs or ªs.
+    static func indicator(gender: GrammaticalGender, number: GrammaticalNumber) -> String {
+        let indicator = gender == .masculine ? "º" : "ª"
+        return number == .plural ? indicator + "s" : indicator
     }
 }

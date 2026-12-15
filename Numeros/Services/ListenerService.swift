@@ -1,5 +1,5 @@
 //
-//  SpeechService.swift
+//  ListenerService.swift
 //  Numeros
 //
 //  Created by Michael Scott on 04/11/2025.
@@ -9,17 +9,12 @@ import Foundation
 import AVFoundation
 import Speech
 
-// TODO: Split this into ListenerService and SpeakerService.
-
-@Observable final class SpeechService: NSObject {
-    private static let identifier = "pt-PT"
-    static let shared = SpeechService()
-
-    private let synth = AVSpeechSynthesizer()
-    private let voice: AVSpeechSynthesisVoice?
+/// Transcribes what the user says in Portuguese using on-device speech recognition when available.
+@Observable final class ListenerService: NSObject {
+    static let shared = ListenerService()
 
     private let audioEngine = AVAudioEngine()
-    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: SpeechService.identifier))
+    private let speechRecognizer = SFSpeechRecognizer(locale: Locale(identifier: SpeakerService.identifier))
     private var recognitionRequest: SFSpeechAudioBufferRecognitionRequest?
     private var recognitionTask: SFSpeechRecognitionTask?
     private let reportPartialResults = true
@@ -39,36 +34,9 @@ import Speech
     var isListening = false
     var formattedString = ""
 
-    // TODO: We should really make it possible to select the voice in settings.
-    
     override init() {
-        let voices = AVSpeechSynthesisVoice.speechVoices()
-        let portugueseVoices = voices.filter() { $0.language == SpeechService.identifier && $0.gender == .male}
-        // Fall back to any pt-PT voice; a nil voice would read the Portuguese text in the device's language.
-        voice = portugueseVoices.first ?? AVSpeechSynthesisVoice(language: SpeechService.identifier)
         super.init()
         speechRecognizer?.delegate = self
-    }
-
-    // TODO: Do we need to manage the audio session here?
-    // TODO: We would also like to know if it is worth speaking, i.e. whether the device is in silent mode.
-    
-    func speak(_ text: String) {
-        // Split on the whole word " e " so words that start with "e" (e.g. "euros") stay intact.
-        var phrases = text.components(separatedBy: " e ")
-        let firstPhrase = phrases.removeFirst()
-        let firstUtterance = AVSpeechUtterance(string: firstPhrase)
-        if let voice = voice {
-            firstUtterance.voice = voice
-        }
-        synth.speak(firstUtterance)
-        for phrase in phrases {
-            let utterance = AVSpeechUtterance(string: "e " + phrase)
-            if let voice = voice {
-                utterance.voice = voice
-            }
-            synth.speak(utterance)
-        }
     }
 
     /// Asks for speech recognition permission, then starts listening if it was granted.
@@ -192,7 +160,7 @@ import Speech
 
 // MARK: SFSpeechRecognitionTaskDelegate
 
-extension SpeechService: SFSpeechRecognitionTaskDelegate {
+extension ListenerService: SFSpeechRecognitionTaskDelegate {
     func speechRecognitionDidDetectSpeech(_ task: SFSpeechRecognitionTask) {
         isListening = task.state.isListening
     }
@@ -279,7 +247,7 @@ extension SFSpeechRecognitionTaskState: @retroactive CustomStringConvertible {
 
 // MARK: SFSpeechRecognizerDelegate
 
-extension SpeechService: SFSpeechRecognizerDelegate {
+extension ListenerService: SFSpeechRecognizerDelegate {
     func speechRecognizer(_ speechRecognizer: SFSpeechRecognizer, availabilityDidChange available: Bool) {
         print("Speech recognition availability changed to: \(available)")
         if !available {

@@ -11,8 +11,9 @@ struct ValuePicker<T: Hashable & CustomStringConvertible>: View {
     var label: String
     var values: [T]
     @Binding var selection: T
-    var action: () -> Void
-    
+    /// Called after the selection changes.
+    var action: () -> Void = {}
+
     var body: some View {
         Picker(selection: $selection, label: Text(label)) {
             ForEach(values, id: \.self) {value in
