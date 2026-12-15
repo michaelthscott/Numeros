@@ -20,27 +20,25 @@ struct ValuePicker<T: Hashable & CustomStringConvertible>: View {
                 Text(value.description).tag(value)
             }
         }
-        .pickerStyle(SegmentedPickerStyle())
+        .pickerStyle(.segmented)
         .onChange(of: selection) {
             action()
         }
     }
 }
 
-struct ValuePicker_Previews: PreviewProvider {
-    enum SomeValues: String, CaseIterable, CustomStringConvertible {
-        case one = "1"
-        case two = "2"
-        case three = "3"
-        var description: String {
-            rawValue
-        }
+private enum PreviewValues: String, CaseIterable, CustomStringConvertible {
+    case one = "1"
+    case two = "2"
+    case three = "3"
+    var description: String {
+        rawValue
     }
+}
 
-    static var previews: some View {
-        ValuePicker(label: "Test",
-                    values: SomeValues.allCases,
-                    selection: .constant(.one),
-                    action: {})
-    }
+#Preview {
+    @Previewable @State var selection = PreviewValues.one
+    ValuePicker(label: "Test",
+                values: PreviewValues.allCases,
+                selection: $selection)
 }

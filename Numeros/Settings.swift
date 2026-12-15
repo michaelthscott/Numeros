@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import UIKit
 import SwiftUI
 
 enum InputMethod: Int, CaseIterable, CustomStringConvertible {
@@ -26,145 +25,72 @@ enum InputMethod: Int, CaseIterable, CustomStringConvertible {
     }
 }
 
-@Observable class Settings {
+/// User preferences, persisted to UserDefaults.
+///
+/// `@AppStorage` can't be used inside an `@Observable` class, so each property is a stored
+/// property (which Observation tracks) that is loaded in `init` and written back in `didSet`.
+@Observable final class Settings {
     let defaultNumbersRange = 0...1000
 
-    init() {
-        // Without registered defaults, UserDefaults returns 0 for unset numeric keys,
-        // which collapsed the numbers range to 0...0 and the font sizes to 0.
-        UserDefaults.standard.register(defaults: [
-            "lowerBound": defaultNumbersRange.lowerBound,
-            "upperBound": defaultNumbersRange.upperBound,
-            "numbersFontSize": 140.0,
-            "wordsFontSize": 24.0
-        ])
-    }
-
-    // @AppStorage("numbersRange.lowerBound") var lowerBound: Int = 0
+    @ObservationIgnored private let defaults: UserDefaults
 
     var lowerBound: Int {
-        get {
-            access(keyPath: \.lowerBound)
-            return UserDefaults.standard.integer(forKey: "lowerBound")
-        }
-        set {
-            withMutation(keyPath: \.lowerBound) {
-                UserDefaults.standard.setValue(newValue, forKey: "lowerBound")
-            }
-        }
+        didSet { defaults.set(lowerBound, forKey: Keys.lowerBound) }
     }
-    
-    // @AppStorage("numbersRange.upperBound") var upperBound: Int = 1000
 
     var upperBound: Int {
-        get {
-            access(keyPath: \.upperBound)
-            return UserDefaults.standard.integer(forKey: "upperBound")
-        }
-        set {
-            withMutation(keyPath: \.upperBound) {
-                UserDefaults.standard.setValue(newValue, forKey: "upperBound")
-            }
-        }
+        didSet { defaults.set(upperBound, forKey: Keys.upperBound) }
     }
-
-    // @AppStorage("numbersFontName") var numbersFontName: String = "Bodoni 72 Oldstyle"
 
     var numbersFontName: String {
-        get {
-            access(keyPath: \.numbersFontName)
-            return UserDefaults.standard.string(forKey: "numbersFontName") ?? "Bodoni 72 Oldstyle"
-        }
-        set {
-            withMutation(keyPath: \.numbersFontName) {
-                UserDefaults.standard.setValue(newValue, forKey: "numbersFontName")
-            }
-        }
+        didSet { defaults.set(numbersFontName, forKey: Keys.numbersFontName) }
     }
-    
-    // @AppStorage("wordsFontName") var wordsFontName: String = "Bodoni 72 Smallcaps"
 
     var wordsFontName: String {
-        get {
-            access(keyPath: \.wordsFontName)
-            return UserDefaults.standard.string(forKey: "wordsFontName") ?? "Bodoni 72 Smallcaps"
-        }
-        set {
-            withMutation(keyPath: \.wordsFontName) {
-                UserDefaults.standard.setValue(newValue, forKey: "wordsFontName")
-            }
-        }
+        didSet { defaults.set(wordsFontName, forKey: Keys.wordsFontName) }
     }
-
-    // @AppStorage("numbersFontSize") var numbersFontSize: Double = 140.0
 
     var numbersFontSize: Double {
-        get {
-            access(keyPath: \.numbersFontSize)
-            return UserDefaults.standard.double(forKey: "numbersFontSize")
-        }
-        set {
-            withMutation(keyPath: \.numbersFontSize) {
-                UserDefaults.standard.setValue(newValue, forKey: "numbersFontSize")
-            }
-        }
+        didSet { defaults.set(numbersFontSize, forKey: Keys.numbersFontSize) }
     }
-
-    // @AppStorage("wordsFontSize") var wordsFontSize: Double = 24.0
 
     var wordsFontSize: Double {
-        get {
-            access(keyPath: \.wordsFontSize)
-            return UserDefaults.standard.double(forKey: "wordsFontSize")
-        }
-        set {
-            withMutation(keyPath: \.wordsFontSize) {
-                UserDefaults.standard.setValue(newValue, forKey: "wordsFontSize")
-            }
-        }
+        didSet { defaults.set(wordsFontSize, forKey: Keys.wordsFontSize) }
     }
-
-    // @AppStorage("hideWords") var hideWords: Bool = false
 
     var hideWords: Bool {
-        get {
-            access(keyPath: \.hideWords)
-            return UserDefaults.standard.bool(forKey: "hideWords")
-        }
-        set {
-            withMutation(keyPath: \.hideWords) {
-                UserDefaults.standard.setValue(newValue, forKey: "hideWords")
-            }
-        }
+        didSet { defaults.set(hideWords, forKey: Keys.hideWords) }
     }
-
-    // @AppStorage("inputMethod") var inputMethod: InputMethod = .none
 
     var inputMethod: InputMethod {
-        get {
-            access(keyPath: \.inputMethod)
-            let rawValue = UserDefaults.standard.integer(forKey: "inputMethod")
-            return InputMethod(rawValue: rawValue) ?? .none
-        }
-        set {
-            withMutation(keyPath: \.inputMethod) {
-                UserDefaults.standard.setValue(newValue.rawValue, forKey: "inputMethod")
-            }
-        }
+        didSet { defaults.set(inputMethod.rawValue, forKey: Keys.inputMethod) }
     }
 
-    // @AppStorage("score") var score: Int = 0
-
     var score: Int {
-        get {
-            access(keyPath: \.score)
-            return UserDefaults.standard.integer(forKey: "score")
-        }
-        set {
-            withMutation(keyPath: \.score) {
-                UserDefaults.standard.setValue(newValue, forKey: "score")
-            }
-        }
+        didSet { defaults.set(score, forKey: Keys.score) }
+    }
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        // Without registered defaults, UserDefaults returns 0 for unset numeric keys.
+        defaults.register(defaults: [
+            Keys.lowerBound: defaultNumbersRange.lowerBound,
+            Keys.upperBound: defaultNumbersRange.upperBound,
+            Keys.numbersFontName: "Bodoni 72 Oldstyle",
+            Keys.wordsFontName: "Bodoni 72 Smallcaps",
+            Keys.numbersFontSize: 140.0,
+            Keys.wordsFontSize: 24.0,
+            Keys.inputMethod: InputMethod.none.rawValue
+        ])
+        lowerBound = defaults.integer(forKey: Keys.lowerBound)
+        upperBound = defaults.integer(forKey: Keys.upperBound)
+        numbersFontName = defaults.string(forKey: Keys.numbersFontName) ?? ""
+        wordsFontName = defaults.string(forKey: Keys.wordsFontName) ?? ""
+        numbersFontSize = defaults.double(forKey: Keys.numbersFontSize)
+        wordsFontSize = defaults.double(forKey: Keys.wordsFontSize)
+        hideWords = defaults.bool(forKey: Keys.hideWords)
+        inputMethod = InputMethod(rawValue: defaults.integer(forKey: Keys.inputMethod)) ?? .none
+        score = defaults.integer(forKey: Keys.score)
     }
 
     var numbersRange: ClosedRange<Int> {
@@ -177,14 +103,27 @@ enum InputMethod: Int, CaseIterable, CustomStringConvertible {
             upperBound = newValue.upperBound
         }
     }
-    
-    var numbersFont: UIFont {
-        UIFont(name: numbersFontName, size: CGFloat(numbersFontSize))
-            ?? .preferredFont(forTextStyle: .largeTitle)
+
+    /// Scales with Dynamic Type. Falls back to the system font if the name isn't installed.
+    var numbersFont: Font {
+        .custom(numbersFontName, size: numbersFontSize, relativeTo: .largeTitle)
     }
 
-    var wordsFont: UIFont {
-        UIFont(name: wordsFontName, size: CGFloat(wordsFontSize))
-            ?? .preferredFont(forTextStyle: .body)
+    /// Scales with Dynamic Type. Falls back to the system font if the name isn't installed.
+    var wordsFont: Font {
+        .custom(wordsFontName, size: wordsFontSize, relativeTo: .body)
+    }
+
+    // The keys are unchanged from earlier versions, so existing saved settings are kept.
+    private enum Keys {
+        static let lowerBound = "lowerBound"
+        static let upperBound = "upperBound"
+        static let numbersFontName = "numbersFontName"
+        static let wordsFontName = "wordsFontName"
+        static let numbersFontSize = "numbersFontSize"
+        static let wordsFontSize = "wordsFontSize"
+        static let hideWords = "hideWords"
+        static let inputMethod = "inputMethod"
+        static let score = "score"
     }
 }

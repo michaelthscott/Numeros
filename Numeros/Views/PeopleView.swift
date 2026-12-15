@@ -19,11 +19,11 @@ struct PeopleView: View {
                 return person.fullNameInWords
             }
             Spacer()
-            Picker(selection: $personType, label: Text(String(localized: "person_type"))) {
-                Text(String(localized: "monarch")).tag(PersonType.monarch)
-                Text(String(localized: "pope")).tag(PersonType.pope)
+            Picker(selection: $personType, label: Text("person_type")) {
+                Text("monarch").tag(PersonType.monarch)
+                Text("pope").tag(PersonType.pope)
             }
-            .pickerStyle(SegmentedPickerStyle())
+            .pickerStyle(.segmented)
             .onChange(of: personType) {
                 person = People.random(personType)
             }

@@ -17,7 +17,8 @@ struct FontPicker: View {
         _name = name
         _size = size
         self.sizeRange = sizeRange
-        _sizeValue = State(initialValue: sizeRange.lowerBound + ((sizeRange.upperBound - sizeRange.lowerBound)) / 2)
+        // Start the slider at the current size (clamped to the range), not at the range's midpoint.
+        _sizeValue = State(initialValue: min(max(size.wrappedValue, sizeRange.lowerBound), sizeRange.upperBound))
     }
     
     var body: some View {
@@ -32,7 +33,7 @@ struct FontPicker: View {
                     size = sizeValue
                 }
             }
-            Text("\(String(Int(sizeValue)))")
+            Text(verbatim: "\(Int(sizeValue))")
         }
     }
 }

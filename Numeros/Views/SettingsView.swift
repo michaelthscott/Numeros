@@ -16,33 +16,33 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section(header: Text(String(localized: "score"))) {
+            Section(header: Text("score")) {
                 HStack {
                     Spacer()
                     Text(String(describing: settings.score))
                 }
             }
-//            Section(header: Text(String(localized: "input_method"))) {
+//            Section(header: Text("input_method")) {
 //                ValuePicker(label: String(localized: "input_method"),
 //                            values: InputMethod.allCases,
 //                            selection: $inputMethod,
 //                            action: {})
 //            }
-//            Section(header: Text(String(localized: "text"))) {
+//            Section(header: Text("text")) {
 //                Toggle(isOn: $hideWords) {
-//                    Text(String(localized: "hide_words"))
+//                    Text("hide_words")
 //                }
 //            }
-//            Section(header: Text(String(localized: "numbers_range"))) {
+//            Section(header: Text("numbers_range")) {
 //                ClosedRangeSlider(range: settings.defaultNumbersRange,
 //                                  selection: $numbersRange)
 //            }
-//            Section(header: Text(String(localized: "numbers_font"))) {
+//            Section(header: Text("numbers_font")) {
 //                FontPicker(name: settings.$numbersFontName,
 //                           size: settings.$numbersFontSize,
 //                           sizeRange: 100.0...200.0)
 //            }
-//            Section(header: Text(String(localized: "words_font"))) {
+//            Section(header: Text("words_font")) {
 //                FontPicker(name: settings.$wordsFontName,
 //                           size: settings.$wordsFontSize,
 //                           sizeRange: 12.0...60.0)

@@ -30,7 +30,11 @@ struct PracticeCard: View {
                 }
             } label: {
                 Text(prompt)
-                    .font(Font(settings.numbersFont))
+                    .font(settings.numbersFont)
+                    // The prompt is very large and scales with Dynamic Type, so let long
+                    // values like "1000,00 €" shrink to fit on one line instead of wrapping.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.3)
             }
             Spacer()
             Button {
@@ -39,9 +43,9 @@ struct PracticeCard: View {
             } label: {
                 if showText || !settings.hideWords {
                     Text(answer)
-                        .font(Font(settings.wordsFont))
+                        .font(settings.wordsFont)
                 } else {
-                    Text(String(localized: "show_words"))
+                    Text("show_words")
                 }
             }
         }

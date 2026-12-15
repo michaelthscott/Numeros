@@ -17,6 +17,12 @@ struct TimeTests {
         #expect(time.valueInWords == "uma hora e um minuto")
     }
 
+    @Test func testValuePadding() async throws {
+        #expect(Time(hours: 0, minutes: 0).value == "00:00")
+        #expect(Time(hours: 23, minutes: 59).value == "23:59")
+        #expect(Time(hours: 9, minutes: 5).value == "09:05")
+    }
+
     @Test func testMidnightAndMidday() async throws {
         #expect(Time(hours: 0, minutes: 0).valueInWords == "meia-noite")
         #expect(Time(hours: 0, minutes: 30).valueInWords == "meia-noite e meia")

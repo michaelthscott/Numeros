@@ -20,16 +20,10 @@ struct Time {
         Time(hours: .random(in: Clamp.hours.range), minutes: .random(in: Clamp.minutes.range))
     }
     
+    /// The time as Portugal writes it (24-hour "HH:mm").
+    /// Formatted directly rather than via a Date, which could fail or shift on daylight-saving days.
     var value: String {
-        let calendar = Calendar.current
-        let date = calendar.startOfDay(for: Date())
-        guard let time = calendar.date(bySettingHour: hours, minute: minutes, second: 0, of: date) else {
-            fatalError("Failed to get time")
-        }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "pt_PT")
-        formatter.timeStyle = .short
-        return formatter.string(from: time)
+        String(format: "%02d:%02d", hours, minutes)
     }
     
     // TODO: When speaking casually we can drop the hours and minutes.

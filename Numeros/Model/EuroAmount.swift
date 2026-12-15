@@ -20,15 +20,13 @@ struct EuroAmount {
         EuroAmount(euros: .random(in: Clamp.euros.range), cents: .random(in: Clamp.cents.range))
     }
     
+    private static let currencyStyle = Decimal.FormatStyle.Currency(code: "EUR")
+        .locale(Locale(identifier: "pt_PT"))
+
+    /// The amount in Portuguese currency format, e.g. "1,99 €".
     var value: String {
-        let amount = NSNumber(value: Double(euros) + (Double(cents) / 100.00))
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "pt_PT")
-        formatter.numberStyle = .currency
-        guard let formatedString = formatter.string(from: amount) else {
-            fatalError("Failed to format \(amount)")
-        }
-        return formatedString
+        // Decimal avoids binary floating-point rounding of the cents.
+        (Decimal(euros) + Decimal(cents) / 100).formatted(Self.currencyStyle)
     }
     
     var eurosWord: String {
@@ -45,12 +43,11 @@ struct EuroAmount {
         let eurosString: String = eurosCardinal.wordString(gender: .masculine, number: .singular)
         let centsString: String = centsCardinal.wordString(gender: .masculine, number: .singular)
         switch (euros, cents) {
-        case (0, 0):
-            return "\(eurosString) \(eurosWord) e \(centsString) \(centsWord)"
+        case (_, 0):
+            // Includes zero: "zero euros".
+            return "\(eurosString) \(eurosWord)"
         case (0, _):
             return "\(centsString) \(centsWord)"
-        case (_, 0):
-            return "\(eurosString) \(eurosWord)"
         default:
             return "\(eurosString) \(eurosWord) e \(centsString) \(centsWord)"
         }
