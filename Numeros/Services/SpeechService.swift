@@ -24,15 +24,18 @@ import Speech
     private var recognitionTask: SFSpeechRecognitionTask?
     private let reportPartialResults = true
     
+    /// Stored (not computed) so SwiftUI is notified when the status changes after a permission prompt.
+    private(set) var authorizationStatus = SFSpeechRecognizer.authorizationStatus()
+
     var isSpeechRecognitionAuthorized: Bool {
-        let authStatus = SFSpeechRecognizer.authorizationStatus()
-        guard authStatus == .authorized else {
-            SFSpeechRecognizer.reportAuthorizationStatus(authStatus)
-            return false
-        }
-        return true
+        authorizationStatus == .authorized
     }
-    
+
+    /// The listener can be used, or the user can still be asked for permission.
+    var canListen: Bool {
+        authorizationStatus == .authorized || authorizationStatus == .notDetermined
+    }
+
     var isListening = false
     var formattedString = ""
 
@@ -41,21 +44,18 @@ import Speech
     override init() {
         let voices = AVSpeechSynthesisVoice.speechVoices()
         let portugueseVoices = voices.filter() { $0.language == SpeechService.identifier && $0.gender == .male}
-        voice = portugueseVoices.first
+        // Fall back to any pt-PT voice; a nil voice would read the Portuguese text in the device's language.
+        voice = portugueseVoices.first ?? AVSpeechSynthesisVoice(language: SpeechService.identifier)
         super.init()
-        // Moved from startListening()
-        print("speechRecognizer : \(String(describing: speechRecognizer))")
         speechRecognizer?.delegate = self
-        
-        // TODO: This crashes on start up. See the warning on SFSpeechRecognizer.reportAuthorizationStatus() below.
-        //requestAuthorization()
     }
 
     // TODO: Do we need to manage the audio session here?
     // TODO: We would also like to know if it is worth speaking, i.e. whether the device is in silent mode.
     
     func speak(_ text: String) {
-        var phrases = text.components(separatedBy: " e")
+        // Split on the whole word " e " so words that start with "e" (e.g. "euros") stay intact.
+        var phrases = text.components(separatedBy: " e ")
         let firstPhrase = phrases.removeFirst()
         let firstUtterance = AVSpeechUtterance(string: firstPhrase)
         if let voice = voice {
@@ -71,10 +71,16 @@ import Speech
         }
     }
 
-    private func requestAuthorization() {
+    /// Asks for speech recognition permission, then starts listening if it was granted.
+    /// Requires NSSpeechRecognitionUsageDescription and NSMicrophoneUsageDescription in Info.plist.
+    private func requestAuthorizationAndListen() {
         SFSpeechRecognizer.requestAuthorization { authStatus in
-            OperationQueue.main.addOperation {
+            Task { @MainActor in
                 SFSpeechRecognizer.reportAuthorizationStatus(authStatus)
+                self.authorizationStatus = authStatus
+                if authStatus == .authorized {
+                    self.startListening()
+                }
             }
         }
     }
@@ -129,6 +135,10 @@ import Speech
     }
     
     func startListening() {
+        if authorizationStatus == .notDetermined {
+            requestAuthorizationAndListen()
+            return
+        }
         guard isSpeechRecognitionAuthorized, let speechRecognizer = speechRecognizer, speechRecognizer.isAvailable else {
             print("Speech recognition is not available")
             return

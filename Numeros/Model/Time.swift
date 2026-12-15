@@ -49,9 +49,9 @@ struct Time {
         case (0, 0):
             return "meia-noite"
         case (0, 30):
-            return "meio-noite e meia"
+            return "meia-noite e meia"
         case (0, _):
-            return "meio-noite e \(minutesString) \(minutesWord)"
+            return "meia-noite e \(minutesString) \(minutesWord)"
         case (12, 0):
             return "meio-dia"
         case (12, 30):

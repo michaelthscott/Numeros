@@ -18,10 +18,10 @@ struct ContentView: View {
         TabView(selection: $selectedTab) {
             NumbersView().tabItem {
                 Image(systemName: "1.square")
-            }
+            }.tag(Tabs.numbers)
             TimeView().tabItem {
                 Image(systemName: "clock")
-            }
+            }.tag(Tabs.time)
             EurosView().tabItem {
                 Image(systemName: "eurosign.square")
             }.tag(Tabs.euros)

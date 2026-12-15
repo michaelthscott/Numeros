@@ -13,33 +13,27 @@ struct NumbersView: View {
     @Environment(SpeechService.self) private var speechService
     @State private var numberType: NumberType = .cardinal
     @State private var number = NumberService.shared.randomNumber(of: .cardinal)
-    @State private var words: String = ""
     @State private var grammaticalGender: GrammaticalGender = .masculine
     @State private var grammaticalNumber: GrammaticalNumber = .singular
     @State private var showText = false
 
-    init() {
-        self.words = number.wordString(gender: .masculine, number: .singular)
+    /// Derived from the current number and grammar selections, so it can never be stale.
+    private var words: String {
+        number.wordString(gender: grammaticalGender, number: grammaticalNumber)
     }
 
-    func updateNumberAndWords() {
-        let range = settings.numbersRange
-        number = numberService.randomNumber(of: numberType, in: Int(range.lowerBound)...Int(range.upperBound))
-        updateWords()
+    func updateNumber() {
+        number = numberService.randomNumber(of: numberType, in: settings.numbersRange)
     }
-    
-    func updateWords() {
-        words = number.wordString(gender: grammaticalGender, number: grammaticalNumber)
-    }
-    
+
     var body: some View {
         VStack {
             Spacer()
             Button(action: {
-                updateNumberAndWords()
+                updateNumber()
                 showText = false
                 if !settings.hideWords {
-                    SpeechService.shared.speak(words)
+                    speechService.speak(words)
                 }
             }) {
                 Text(number.numberString(gender: grammaticalGender, number: grammaticalNumber))
@@ -48,7 +42,7 @@ struct NumbersView: View {
             Spacer()
             Button(action: {
                 showText = true
-                SpeechService.shared.speak(words)
+                speechService.speak(words)
             }, label: {
                 if showText || !settings.hideWords {
                     Text(words)
@@ -68,16 +62,16 @@ struct NumbersView: View {
                 ValuePicker(label: String(localized: "number"),
                             values: GrammaticalNumber.allCases,
                             selection: $grammaticalNumber,
-                            action: updateWords)
+                            action: {})
             }
             ValuePicker(label: String(localized: "gender"),
                         values: GrammaticalGender.allCases,
                         selection: $grammaticalGender,
-                        action: updateWords)
+                        action: {})
             ValuePicker(label: String(localized: "number_type"),
                         values: NumberType.allCases,
                         selection: $numberType,
-                        action: updateNumberAndWords)
+                        action: updateNumber)
         }
         .padding([.leading, .trailing], 10)
     }

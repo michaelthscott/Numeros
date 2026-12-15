@@ -24,7 +24,7 @@ struct ListenerView: View {
                     .scaledToFit()
             }
         })
-            .disabled(!speechService.isSpeechRecognitionAuthorized)
+            .disabled(!speechService.canListen)
     }
 }
 

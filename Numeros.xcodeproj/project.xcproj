@@ -43,6 +43,8 @@
         "DEVELOPMENT_TEAM": "953887MQL5",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_KEY_NSMicrophoneUsageDescription": "Numeros uses the microphone to hear you practise saying numbers in Portuguese.",
+        "INFOPLIST_KEY_NSSpeechRecognitionUsageDescription": "Numeros uses speech recognition to check the Portuguese numbers you say aloud.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
         "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",

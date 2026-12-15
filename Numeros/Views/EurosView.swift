@@ -36,7 +36,7 @@ struct EurosView: View {
                     Text(amount.valueInWords)
                         .font(Font(settings.wordsFont))
                 } else {
-                    Text(String(localized: ""))
+                    Text(String(localized: "show_words"))
                 }
             })
             Spacer()
@@ -47,4 +47,6 @@ struct EurosView: View {
 
 #Preview {
     EurosView()
+        .environment(Settings())
+        .environment(SpeechService.shared)
 }

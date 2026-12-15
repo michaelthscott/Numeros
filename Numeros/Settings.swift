@@ -28,7 +28,18 @@ enum InputMethod: Int, CaseIterable, CustomStringConvertible {
 
 @Observable class Settings {
     let defaultNumbersRange = 0...1000
-    
+
+    init() {
+        // Without registered defaults, UserDefaults returns 0 for unset numeric keys,
+        // which collapsed the numbers range to 0...0 and the font sizes to 0.
+        UserDefaults.standard.register(defaults: [
+            "lowerBound": defaultNumbersRange.lowerBound,
+            "upperBound": defaultNumbersRange.upperBound,
+            "numbersFontSize": 140.0,
+            "wordsFontSize": 24.0
+        ])
+    }
+
     // @AppStorage("numbersRange.lowerBound") var lowerBound: Int = 0
 
     var lowerBound: Int {
@@ -158,7 +169,8 @@ enum InputMethod: Int, CaseIterable, CustomStringConvertible {
 
     var numbersRange: ClosedRange<Int> {
         get {
-            lowerBound...upperBound
+            // Guard against a stored lower bound above the upper bound, which would trap.
+            min(lowerBound, upperBound)...max(lowerBound, upperBound)
         }
         set {
             lowerBound = newValue.lowerBound
@@ -167,10 +179,12 @@ enum InputMethod: Int, CaseIterable, CustomStringConvertible {
     }
     
     var numbersFont: UIFont {
-        UIFont(name: numbersFontName, size: CGFloat(numbersFontSize))!
+        UIFont(name: numbersFontName, size: CGFloat(numbersFontSize))
+            ?? .preferredFont(forTextStyle: .largeTitle)
     }
-    
+
     var wordsFont: UIFont {
-        UIFont(name: wordsFontName, size: CGFloat(wordsFontSize))!
+        UIFont(name: wordsFontName, size: CGFloat(wordsFontSize))
+            ?? .preferredFont(forTextStyle: .body)
     }
 }
